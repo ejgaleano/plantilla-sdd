@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git *)",
+      "Bash(gh *)",
+      "Bash(python3 scripts/*)",
+      "Bash(bash scripts/*)",
+      "Bash(python3 -m unittest*)",
+      "Bash(./init.sh)",
+      "Skill(create-issue *)",
+      "Skill(start-issue *)",
+      "Skill(close-issue *)",
+      "Skill(status)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -c \"import json,sys; c=json.load(sys.stdin).get('tool_input',{}).get('command',''); print('Recordatorio: el mensaje del commit debe llevar Refs <KEY>-N') if 'git commit' in c else None\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -m unittest discover -s tests -t . -q 2>&1 | tail -3",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}

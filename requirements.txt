@@ -1,0 +1,2 @@
+# Dependencias externas del proyecto. Vacío a propósito: el arnés usa solo stdlib.
+# Toda dependencia nueva se justifica en el design.md de la feature que la introduce.

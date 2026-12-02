@@ -1,0 +1,28 @@
+{
+  "project": "mi-proyecto",
+  "description": "Describe aquí el proyecto. Arnés: Spec Driven Development + (opcional) Linear/GitHub.",
+  "rules": {
+    "one_feature_at_a_time": true,
+    "require_tests_to_close": true,
+    "require_approved_spec_to_implement": true,
+    "valid_status": ["pending", "spec_ready", "in_progress", "done", "blocked"],
+    "sdd_required_when": "feature has \"sdd\": true"
+  },
+  "features": [
+    {
+      "id": 1,
+      "name": "slugify",
+      "title": "EJEMPLO (bórrala): función que convierte un título en un slug para URL",
+      "description": "Feature de ejemplo para probar el ciclo SDD completo. Una función pura src/text_utils.slugify(titulo) que devuelve el título en minúsculas, sin tildes, con palabras separadas por guiones.",
+      "acceptance": [
+        "slugify(\"Hola Mundo\") devuelve \"hola-mundo\"",
+        "Quita tildes y eñes: slugify(\"Año Público\") devuelve \"ano-publico\"",
+        "Colapsa espacios y signos repetidos en un solo guion y no deja guiones al inicio ni al final",
+        "Si el título queda vacío tras limpiarlo, lanza una excepción con nombre del dominio",
+        "La función es pura (sin I/O) y tests/ cubre cada criterio"
+      ],
+      "sdd": true,
+      "status": "pending"
+    }
+  ]
+}

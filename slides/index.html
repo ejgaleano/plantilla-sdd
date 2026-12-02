@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spec Driven Development · Primero el plano, después el código</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/black.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- ════════════════════════════════════════════════════════════════
+           A — APERTURA · 4 slides · ~5 min
+           ════════════════════════════════════════════════════════════════ -->
+
+      <!-- Slide 1 — Título -->
+      <section>
+        <div class="title-slide">
+          <h1 class="title-main">Primero el plano.<br/><span class="accent">Después el código.</span></h1>
+          <p class="title-sub muted">Spec Driven Development con agentes de IA</p>
+          <div class="qr-pair">
+            <div class="qr-block">
+              <div id="qr-title" class="qr-code"></div>
+              <p class="qr-label">La plantilla<br/><span class="muted small">github.com/ejgaleano/plantilla-sdd</span></p>
+            </div>
+            <div class="qr-block">
+              <div id="qr-slides" class="qr-code"></div>
+              <p class="qr-label">Estas diapositivas<br/><span class="muted small">ejgaleano.github.io/plantilla-sdd/slides</span></p>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">
+**⏱ 60 segundos · Energía: alta**
+
+ENTRADA: pausa de 3 segundos antes de hablar.
+
+DIGO:
+"Buenas. Hoy no les voy a hablar de un modelo nuevo ni de un prompt mágico."
+*(pausa)*
+"Les voy a hablar de algo más aburrido... y mucho más útil: escribir el plano antes de construir."
+
+NO leo el título. NO explico los QR todavía, los uso al final.
+
+TRANSICIÓN: "Empiezo con una pregunta."
+
+---
+
+**SI PREGUNTAN "¿QUÉ ES SDD?"**
+
+Respuesta corta: "El agente no escribe código hasta que un humano aprueba qué se va a construir, cómo y en qué pasos."
+
+Respuesta extendida: SDD separa el trabajo en tres archivos por feature (requirements, design, tasks). Los requisitos se escriben en EARS, una notación con plantillas fijas. Entre el spec y el código hay una única pausa obligatoria: la aprobación humana. Después, cada requisito tiene que quedar cubierto por al menos un test.
+        </aside>
+      </section>
+
+      <!-- Slide 2 — La pregunta incómoda -->
+      <section>
+        <h2 class="big-question">¿Cuántas veces le pediste algo a un agente<br/>y te entregó <span class="accent">otra cosa</span>...</h2>
+        <p class="fragment red big-question-tail">...perfectamente escrita, con tests, y equivocada?</p>
+        <aside class="notes">
+**⏱ 60 segundos · Energía: media-alta**
+
+DIGO (lento):
+"Levanten la mano si alguna vez le pidieron algo a un agente y les entregó otra cosa."
+*(espero manos)*
+*(click)*
+"Perfectamente escrita. Con tests. Y equivocada."
+*(pausa larga)*
+"Los tests pasaban porque probaban lo que el agente entendió. No lo que ustedes querían."
+
+TRANSICIÓN: "Y el problema no es el agente."
+        </aside>
+      </section>
+
+      <!-- Slide 3 — La ley -->
+      <section>
+        <h2 class="big-question">Lo que no está <span class="accent">escrito</span>...<br/><span class="fragment">se adivina.</span></h2>
+        <p class="fragment red big-question-tail">Rápido. Con confianza. Y sin avisar.</p>
+        <aside class="notes">
+**⏱ 60 segundos · Energía: media-alta · Lectura pausada**
+
+DIGO:
+"Lo que no está escrito..."
+*(click)*
+"...se adivina."
+*(pausa)*
+*(click)*
+"Rápido. Con confianza. Y sin avisar."
+
+Un agente nunca dice "no sé qué quieres". Rellena el hueco con lo más probable. A veces acierta. Cuando no, el error llega con buena ortografía.
+
+ESTE ES EL HILO CONDUCTOR DE TODA LA CHARLA.
+
+TRANSICIÓN: "Por eso quiero defender una idea."
+        </aside>
+      </section>
+
+      <!-- Slide 4 — Línea argumental -->
+      <section>
+        <blockquote class="throughline">
+          La intención no debería vivir en el prompt.<br/>
+          <span class="accent">Debería vivir en el repositorio.</span>
+        </blockquote>
+        <p class="fragment muted throughline-sub">Versionada, revisada y aprobada antes de la primera línea de código.</p>
+        <aside class="notes">
+**⏱ 60 segundos · Energía: media**
+
+DIGO:
+"Léanla conmigo."
+*(silencio 5 segundos)*
+"La intención no debería vivir en el prompt. Debería vivir en el repositorio."
+*(click)*
+"Versionada, revisada y aprobada antes de la primera línea de código."
+
+El viaje:
+1. Por qué falla pedir código directo.
+2. Qué es SDD.
+3. Cómo se ve funcionando.
+4. Cómo lo usan mañana.
+
+TRANSICIÓN: "Empecemos por el problema."
+        </aside>
+      </section>
+
+      <!-- ════════════════════════════════════════════════════════════════
+           B — ¿POR QUÉ IMPORTA? · 3 slides
+           ════════════════════════════════════════════════════════════════ -->
+
+      <!-- Slide 5 — La brecha -->
+      <section>
+        <h2 class="problem-title">El Problema</h2>
+        <table class="gap-table-clean">
+          <thead>
+            <tr>
+              <th class="green">Lo que PEDIMOS</th>
+              <th class="yellow">Lo que el agente ENTIENDE</th>
+              <th class="red">Lo que nadie REVISA</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>"Agrega validación"</td><td>Su idea de válido</td><td>Los casos borde</td></tr>
+            <tr><td>"Que no se rompa"</td><td>Que no lance excepción</td><td>Qué pasa con el error</td></tr>
+            <tr><td>"Con tests"</td><td>Tests de lo que hizo</td><td>Tests de lo que pediste</td></tr>
+            <tr><td>"Como lo otro"</td><td>El archivo que encontró</td><td>Si era el correcto</td></tr>
+            <tr><td>"Ya está listo"</td><td>Compila y pasa</td><td class="red">Contra qué criterio</td></tr>
+          </tbody>
+        </table>
+        <aside class="notes">
+**⏱ 90 segundos · Energía: media · Señalo la tabla, NO leo cada fila**
+
+DIGO:
+"Columna uno: lo que pedimos. Columna dos: lo que el agente entiende. Columna tres: lo que nadie revisa."
+*(señalo la última fila)*
+"'Ya está listo.' ¿Listo contra qué criterio? Si el criterio no está escrito, no hay contra qué revisar."
+*(pausa)*
+"La brecha no está en el código. Está antes del código."
+
+TRANSICIÓN: "Y esa brecha se paga en un momento muy concreto."
+        </aside>
+      </section>
+
+      <!-- Slide 6 — El número -->
+      <section>
+        <div class="big-number">
+          <span class="num green">1</span>
+          <p class="num-label">pausa</p>
+          <p class="num-sub muted">es todo lo que SDD le pide al humano</p>
+        </div>
+        <p class="fragment big-number-comparison">
+          <span class="red">Antes</span> de que exista el código. No después.
+        </p>
+        <aside class="notes">
+**⏱ 60 segundos · Energía: media · Dejo que el número cale**
+
+DIGO:
+"Uno."
+*(pausa)*
+"Una sola pausa. Es todo lo que este método le pide al humano."
+*(click)*
+"Y está antes del código, no después."
+*(pausa)*
+"Revisar tres archivos cortos de texto toma minutos. Revisar ochocientas líneas de un PR que resolvió el problema equivocado toma una tarde... y una discusión."
+
+NO doy cifras de costo de bugs: el punto es dónde se pone la revisión, no cuánto cuesta.
+
+TRANSICIÓN: "Entonces, ¿por qué no lo hacemos siempre?"
+        </aside>
+      </section>
+
+      <!-- Slide 7 — Por qué falla -->
+      <section>
+        <h2 class="section-title">¿Por qué falla el prompt directo?</h2>
+        <ul class="three-reasons">
+          <li class="fragment"><strong>Es ambiguo.</strong></li>
+          <li class="fragment"><strong>Se pierde.</strong></li>
+          <li class="fragment"><strong>No se puede verificar.</strong></li>
+        </ul>
+        <p class="fragment footnote">Un prompt es una conversación. Un spec es un <em class="accent">contrato</em>.</p>
+        <aside class="notes">
+**⏱ 75 segundos · Energía: media**
+
+DIGO:
+*(click)* "Es ambiguo. El lenguaje natural deja huecos y el agente los rellena."
+*(click)* "Se pierde. El prompt muere con la sesión. Mañana otro agente empieza de cero."
+*(click)* "No se puede verificar. No hay una lista contra la cual decir 'esto sí, esto no'."
+*(click)*
+"Un prompt es una conversación. Un spec es un contrato."
+
+TRANSICIÓN: "Entonces, ¿qué es exactamente un spec?"
+        </aside>
+      </section>
+
+      <!-- ════════════════════════════════════════════════════════════════
+           C — CONCEPTOS · 6 slides
+           ════════════════════════════════════════════════════════════════ -->
+
+      <!-- Slide 8 — El carácter -->
+      <section>
+        <h2 class="section-title">El <span class="accent">carácter</span> de SDD</h2>
+        <blockquote class="harness-quote">
+          "El agente no empieza por el código —<br/>
+          <span class="accent">empieza por escribir qué va a construir</span>,<br/>
+          y espera a que un humano diga<br/>
+          que eso es lo correcto."
+        </blockquote>
+        <p class="fragment analogy-line">Como los planos de una casa.</p>
+        <aside class="notes">
+**⏱ 90 segundos · Energía: media**
+
+DIGO:
+"Antes de los archivos, el carácter."
+*(leo la cita, pausado)*
+*(click)*
+"Es como construir una casa. Nadie le dice al maestro de obra 'hágame algo bonito de tres cuartos' y se va."
+*(pausa)*
+"Hay planos. El dueño los firma. Y después se construye. Si algo cambia, se cambian los planos primero."
+
+EVITAR: todavía no hablo de Claude, agentes ni archivos.
+
+TRANSICIÓN: "Los planos, en SDD, son tres archivos."
+        </aside>
+      </section>
+
+      <!-- Slide 9 — Los tres archivos -->
+      <section>
+        <h2 class="section-title">3 archivos por feature</h2>
+        <div class="spec-files">
+          <div class="spec-file spec-file--req">
+            <code>requirements.md</code>
+            <span class="spec-file-q green">¿QUÉ?</span>
+            <span class="spec-file-d">Requisitos numerados R1, R2… en notación EARS</span>
+          </div>
+          <div class="spec-file spec-file--des">
+            <code>design.md</code>
+            <span class="spec-file-q purple">¿CÓMO?</span>
+            <span class="spec-file-d">Archivos, firmas, errores y la alternativa descartada</span>
+          </div>
+          <div class="spec-file spec-file--tas">
+            <code>tasks.md</code>
+            <span class="spec-file-q yellow">¿EN QUÉ PASOS?</span>
+            <span class="spec-file-d">Checklist ordenado; cada tarea cita sus R&lt;n&gt;</span>
+          </div>
+        </div>
+        <p class="fragment footnote">Viven en <code>specs/&lt;feature&gt;/</code>. Se versionan con el código.</p>
+        <aside class="notes">
+**⏱ 90 segundos · Energía: media · Señalo cada tarjeta**
+
+DIGO:
+"Requirements: el qué. Cada requisito tiene un número estable: R1, R2, R3."
+"Design: el cómo. Qué archivos se tocan, qué firmas aparecen, y siempre al menos una alternativa descartada con su porqué."
+"Tasks: los pasos. Cada tarea dice qué requisitos cubre."
+*(click)*
+"Y viven en el repo, al lado del código. Si en seis meses alguien pregunta '¿por qué esto es así?', la respuesta está en git."
+
+TRANSICIÓN: "El primero de los tres tiene una regla especial."
+        </aside>
+      </section>
+
+      <!-- Slide 10 — EARS -->
+      <section>
+        <h2 class="problem-title">Requisitos en <span class="accent">EARS</span></h2>
+        <p class="muted slide-sub">Easy Approach to Requirements Syntax · cinco plantillas, nada más.</p>
+        <table class="ears-table">
+          <thead><tr><th>Patrón</th><th>Plantilla</th></tr></thead>
+          <tbody>
+            <tr><td>Ubicuo</td><td>El sistema <em>DEBE</em> &lt;acción&gt;.</td></tr>
+            <tr><td>Evento</td><td><em>CUANDO</em> &lt;disparador&gt;, el sistema <em>DEBE</em> &lt;acción&gt;.</td></tr>
+            <tr><td>Estado</td><td><em>MIENTRAS</em> &lt;estado&gt;, el sistema <em>DEBE</em> &lt;acción&gt;.</td></tr>
+            <tr><td>Opcional</td><td><em>DONDE</em> &lt;característica&gt;, el sistema <em>DEBE</em> &lt;acción&gt;.</td></tr>
+            <tr><td>No deseado</td><td><em>SI</em> &lt;evento&gt; <em>ENTONCES</em> el sistema <em>DEBE</em> &lt;acción&gt;.</td></tr>
+          </tbody>
+        </table>
+        <p class="fragment ears-example">R4 — SI el título queda vacío tras limpiarlo ENTONCES el sistema DEBE lanzar EmptyTitleError.</p>
+        <aside class="notes">
+**⏱ 90 segundos · Energía: media**
+
+DIGO:
+"EARS son cinco plantillas. Nada más."
+*(pausa)*
+"Tres reglas: un solo DEBE por requisito. Nada de 'podría' o 'soporta'. Y cada requisito tiene que poder probarse con un test."
+*(click)*
+"Miren este. ¿Hay alguna forma de malinterpretarlo? Ni el agente puede."
+*(pausa)*
+"Y fíjense que ya se ve el test: título vacío, espero EmptyTitleError."
+
+TRANSICIÓN: "Con eso, el ciclo de vida de una feature queda así."
+        </aside>
+      </section>
+
+      <!-- Slide 11 — El flujo de estados -->
+      <section>
+        <h2 class="section-title">El ciclo de una feature</h2>
+        <div class="state-flow">
+          <span class="state-pill">pending</span><span class="state-arrow">→</span>
+          <span class="state-pill">spec_ready<span class="state-actor">spec_author</span></span><span class="state-arrow">→</span>
+          <span class="state-pill state-gate">⏸ HUMANO</span><span class="state-arrow">→</span>
+          <span class="state-pill">in_progress<span class="state-actor">implementer</span></span><span class="state-arrow">→</span>
+          <span class="state-pill state-done">done<span class="state-actor">reviewer</span></span>
+        </div>
+        <p class="fragment footnote">El flujo automático se detiene <strong class="accent">una sola vez</strong>. Ahí manda el humano.</p>
+        <aside class="notes">
+**⏱ 75 segundos · Energía: media · Recorro de izquierda a derecha**
+
+DIGO:
+"Cada feature vive en un archivo, feature_list.json, con un estado."
+"Pending: nadie ha escrito nada. El spec_author redacta los tres archivos y la deja en spec_ready."
+*(señalo la pausa roja)*
+"Y aquí se detiene. El agente no puede seguir solo."
+"Cuando el humano aprueba, pasa a in_progress: el implementer hace las tareas con sus tests. El reviewer verifica y la feature queda done."
+*(click)*
+"Una sola pausa. Ahí manda el humano."
+
+TRANSICIÓN: "Pensémoslo como una obra."
+        </aside>
+      </section>
+
+      <!-- Slide 12 — Metáfora -->
+      <section>
+        <h2 class="problem-title">Los <span class="accent">roles</span>, en metáfora</h2>
+        <p class="muted slide-sub">Una obra de construcción.</p>
+        <ul class="restaurant-analogy">
+          <li><strong class="purple">leader</strong> = El director de obra <span class="muted">(coordina, no pone ladrillos)</span></li>
+          <li><strong class="green">spec_author</strong> = El arquitecto <span class="muted">(dibuja los planos)</span></li>
+          <li><strong class="yellow">implementer</strong> = El maestro de obra <span class="muted">(construye según planos)</span></li>
+          <li><strong class="red">reviewer</strong> = El interventor <span class="muted">(revisa contra los planos)</span></li>
+        </ul>
+        <p class="restaurant-caption muted">Y el dueño firma los planos antes de que entre el primer obrero.</p>
+        <aside class="notes">
+**⏱ 60 segundos · Energía: media**
+
+DIGO:
+"El leader es el director de obra: reparte el trabajo, pero nunca edita código."
+"El spec_author es el arquitecto: escribe los planos y para."
+"El implementer construye exactamente lo que dicen los planos. Si algo no cuadra, para y pide cambiar el plano."
+"El reviewer es el interventor: revisa contra los planos, no contra su gusto."
+*(pausa)*
+"Y ustedes son el dueño. Firman los planos."
+
+TRANSICIÓN: "Ahora, los archivos reales."
+        </aside>
+      </section>
+
+      <!-- Slide 13 — Componentes del sistema -->
+      <section>
+        <h2 class="problem-title">Componentes del Sistema</h2>
+        <div class="system-diagram">
+          <div class="system-row">
+            <div class="system-box system-you">
+              <strong class="accent">TÚ</strong>
+              <div class="system-label">«implementa la siguiente feature pendiente» · «aprobado» · /create-issue · /start-issue · /close-issue</div>
+            </div>
+          </div>
+          <div class="system-arrow">↓</div>
+          <div class="system-row">
+            <div class="system-box system-skill">
+              <strong class="green">Agentes</strong>
+              <div class="system-label">leader · spec_author · implementer · reviewer</div>
+            </div>
+            <div class="system-box system-rules">
+              <strong class="purple">CLAUDE.md · AGENTS.md</strong>
+              <div class="system-label">Reglas y mapa</div>
+            </div>
+          </div>
+          <div class="system-arrow">↓ escriben y leen</div>
+          <div class="system-row">
+            <div class="system-box system-scripts">
+              <strong class="yellow">Estado en el repo</strong>
+              <div class="system-label">feature_list.json · specs/&lt;feature&gt;/ · progress/ · docs/ · CHECKPOINTS.md</div>
+            </div>
+          </div>
+          <div class="system-arrow">↓ se verifica con</div>
+          <div class="system-row">
+            <div class="system-box system-hooks">
+              <strong class="red">Gates</strong>
+              <div class="system-label">init.sh · hooks de Claude Code · pre-commit (gitleaks) · close_issue.sh</div>
+            </div>
+          </div>
+          <div class="system-arrow">↓</div>
+          <div class="system-row">
+            <div class="system-box system-ext system-ext-linear"><strong>Linear</strong></div>
+            <div class="system-box system-ext system-ext-github"><strong>GitHub</strong></div>
+            <div class="system-box system-ext system-ext-ci"><strong class="yellow">CI</strong></div>
+          </div>
+        </div>
+        <aside class="notes">
+**⏱ 75 segundos · Energía: media · Recorro de arriba hacia abajo**
+
+DIGO:
+"Arriba, yo. Básicamente dos frases: 'implementa la siguiente feature' y 'aprobado'."
+"Eso activa a los cuatro agentes, que siguen las reglas de CLAUDE.md y el mapa de AGENTS.md."
+"Los agentes no se pasan mensajes en el chat: escriben y leen archivos. El estado vive en el repo."
+"Todo se verifica con gates: init.sh, los hooks, pre-commit con gitleaks y el script de cierre."
+"Y abajo, opcional: Linear para issues, GitHub y CI."
+
+CLAVE: esto responde "¿es humo?". No: son archivos concretos en la plantilla.
+
+TRANSICIÓN: "Y de todo esto, una regla es la que importa."
+        </aside>
+      </section>
+
+      <!-- Slide 14 — Mensaje núcleo -->
+      <section>
+        <blockquote class="key-message">
+          Sin spec aprobado, <span class="red">no hay código.</span>
+        </blockquote>
+        <p class="fragment muted key-message-sub">Y sin un test por requisito, <em>no hay done.</em></p>
+        <aside class="notes">
+**⏱ 90 segundos · Energía: alta · Pausa larga**
+
+DIGO:
+"Sin spec aprobado, no hay código."
+*(pausa 5 segundos)*
+*(click)*
+"Y sin un test por requisito, no hay done."
+*(pausa)*
+"La primera regla protege la intención: se construye lo que se acordó."
+"La segunda protege la verdad: cada cosa que se acordó está demostrada."
+
+SI TODO LO DEMÁS SE OLVIDA, ESTA FRASE NO.
+
+TRANSICIÓN: "Vamos a verlo. Tres demos."
+        </aside>
+      </section>
+
+      <!-- ════════════════════════════════════════════════════════════════
+           D — DEMOS · 3 slides
+           ════════════════════════════════════════════════════════════════ -->
+
+      <!-- Slide 15 — Demo 1 -->
+      <section>
+        <p class="demo-tag">Demo 1</p>
+        <h2 class="demo-title">El agente que <span class="accent">escribe y se detiene</span></h2>
+        <p class="demo-sub muted">«Implementa la siguiente feature pendiente.»</p>
+        <div class="demo-cmd">
+          <code>slugify</code> · pending → <span class="accent">spec_ready</span> → <span class="red">⏸ esperando aprobación</span>
+        </div>
+        <aside class="notes">
+**⏱ 5 minutos · Energía: alta · Cambio a terminal**
+
+1. AVANCE: "Le voy a pedir que implemente algo. Fíjense en lo que NO hace."
+
+2. CONTEXTO: repo recién clonado de la plantilla, feature de ejemplo `slugify` en pending.
+
+3. DEMO:
+- `./init.sh` en verde.
+- `claude` y escribo: «implementa la siguiente feature pendiente».
+- El leader lanza al spec_author. Aparecen `specs/slugify/requirements.md`, `design.md`, `tasks.md`.
+- El agente responde: "Spec listo. Revísalo y di 'aprobado'". Y se queda quieto.
+- Abro requirements.md: R1..R5 en EARS.
+
+4. IMPLICACIONES: "No escribió una sola línea de Python. Me entregó un plano y me pidió firma."
+
+SI FALLA: mostrar la carpeta `specs/` de una corrida previa.
+
+TRANSICIÓN: "Ahora firmo."
+        </aside>
+      </section>
+
+      <!-- Slide 16 — Demo 2 -->
+      <section>
+        <p class="demo-tag">Demo 2</p>
+        <h2 class="demo-title">Cada requisito, <span class="green">un test</span></h2>
+        <p class="demo-sub muted">«Aprobado.» → implementer → reviewer.</p>
+        <div class="demo-cmd">
+          <code>R1 → test_…</code> · <code>R2 → test_…</code> · … → <span class="green">APPROVED</span>
+        </div>
+        <aside class="notes">
+**⏱ 5 minutos · Energía: alta**
+
+1. AVANCE: "Ahora sí, código. Pero miren cómo."
+
+3. DEMO:
+- Escribo «aprobado».
+- El implementer marca [x] cada tarea de tasks.md a medida que avanza.
+- Deja `progress/impl_slugify.md` con el mapa R1→test, R2→test…
+- El reviewer escribe `progress/review_slugify.md`: trazabilidad, tareas, CHECKPOINTS. Veredicto APPROVED.
+- `feature_list.json`: done.
+
+4. IMPLICACIONES: "El revisor no opinó si le gustaba el código. Verificó que cada cosa que firmé tiene una prueba."
+
+TRANSICIÓN: "¿Y si falta una?"
+        </aside>
+      </section>
+
+      <!-- Slide 17 — Demo 3 -->
+      <section>
+        <p class="demo-tag">Demo 3 · <span class="accent">el punchline</span></p>
+        <h2 class="demo-title">El requisito <span class="purple">sin prueba</span></h2>
+        <p class="demo-sub muted">El código funciona. Los tests pasan. Y aun así...</p>
+        <div class="demo-cmd">
+          reviewer → <span class="red">CHANGES_REQUESTED</span><br/>
+          <span class="small muted">"R4: [ ] Sin test que lo verifique."</span>
+        </div>
+        <aside class="notes">
+**⏱ 5 minutos · Energía: muy alta**
+
+1. AVANCE: "Ahora hago trampa a propósito."
+
+3. DEMO:
+- Borro el test del título vacío (el que cubre R4).
+- `./init.sh` sigue verde: los tests que quedan pasan.
+- Le pido al reviewer que revise de nuevo.
+- Veredicto: CHANGES_REQUESTED. "R4 sin test que lo verifique."
+
+4. IMPLICACIONES:
+"Verde no significa terminado. Verde significa que lo que probaste funciona."
+*(pausa)*
+"La pregunta correcta es: ¿probaste todo lo que acordaste? Y esa pregunta solo se puede hacer si lo acordado está escrito."
+
+TRANSICIÓN: "Lo que acaban de ver."
+        </aside>
+      </section>
+
+      <!-- Slide 18 — Stat hero -->
+      <section>
+        <p class="stat-eyebrow muted">En las 3 demos:</p>
+        <div class="stat-hero">
+          <div class="stat-hero-item">
+            <span class="stat-hero-num">2</span>
+            <span class="stat-hero-label">frases<br/>que escribí</span>
+          </div>
+          <div class="stat-hero-item">
+            <span class="stat-hero-num accent">3</span>
+            <span class="stat-hero-label">archivos<br/>de spec firmados</span>
+          </div>
+          <div class="stat-hero-item">
+            <span class="stat-hero-num red">0</span>
+            <span class="stat-hero-label">líneas<br/><span class="muted">sin un requisito detrás</span></span>
+          </div>
+        </div>
+        <p class="fragment stat-hero-punch">El agente hizo el trabajo.<br/><span class="accent">Yo decidí qué trabajo.</span></p>
+        <aside class="notes">
+**⏱ 60 segundos · Energía: alta**
+
+DIGO:
+"Dos frases: 'implementa' y 'aprobado'. Tres archivos firmados. Cero líneas sin un requisito detrás."
+*(click)*
+"El agente hizo el trabajo. Yo decidí qué trabajo."
+
+TRANSICIÓN: "Comparen con cómo trabajábamos."
+        </aside>
+      </section>
+
+      <!-- ════════════════════════════════════════════════════════════════
+           E — LECCIONES + CIERRE
+           ════════════════════════════════════════════════════════════════ -->
+
+      <!-- Slide 19 — Antes vs Después -->
+      <section>
+        <h2 class="problem-title">Antes vs Después</h2>
+        <div class="comparison">
+          <div class="comparison-col comparison-col-bad">
+            <h3 class="red">Prompt directo</h3>
+            <div class="comp-item"><span class="comp-icon comp-icon-red">×</span><span>La intención vive en el chat</span></div>
+            <div class="comp-item"><span class="comp-icon comp-icon-red">×</span><span>El agente decide el alcance</span></div>
+            <div class="comp-item"><span class="comp-icon comp-icon-red">×</span><span>Tests de lo que hizo</span></div>
+            <div class="comp-item"><span class="comp-icon comp-icon-red">×</span><span>Revisión al final, sobre el código</span></div>
+            <div class="comp-item"><span class="comp-icon comp-icon-red">×</span><span>Cada sesión empieza de cero</span></div>
+          </div>
+          <div class="comparison-col comparison-col-good">
+            <h3 class="green">Con SDD</h3>
+            <div class="comp-item"><span class="comp-icon comp-icon-green">✓</span><span>La intención vive en <code>specs/</code></span></div>
+            <div class="comp-item"><span class="comp-icon comp-icon-green">✓</span><span>El humano aprueba el alcance</span></div>
+            <div class="comp-item"><span class="comp-icon comp-icon-green">✓</span><span>Un test por requisito</span></div>
+            <div class="comp-item"><span class="comp-icon comp-icon-green">✓</span><span>Revisión al inicio, sobre el plano</span></div>
+            <div class="comp-item"><span class="comp-icon comp-icon-green">✓</span><span><code>progress/</code> retoma donde quedó</span></div>
+          </div>
+        </div>
+        <aside class="notes">
+**⏱ 75 segundos · Energía: media**
+
+DIGO:
+"A la izquierda, cómo trabajamos casi todos hoy. A la derecha, lo que vieron."
+*(pausa)*
+"La diferencia más grande es la cuarta fila: la revisión se mueve al principio. Revisar un plano es barato. Revisar una obra terminada es caro."
+
+TRANSICIÓN: "Si me tuviera que quedar con una sola idea..."
+        </aside>
+      </section>
+
+      <!-- Slide 20 — Una sola idea -->
+      <section>
+        <h2 class="section-title">Una <span class="accent">sola</span> idea</h2>
+        <blockquote class="key-lesson-quote">
+          "Al agente no le falta capacidad.<br/>
+          Le falta saber qué querías —<br/>
+          <span class="yellow">y eso solo tú lo puedes escribir.</span>"
+        </blockquote>
+        <p class="fragment muted key-lesson-sub">
+          El trabajo del desarrollador se mueve<br/>
+          de escribir código a <span class="accent">escribir intención verificable</span>.
+        </p>
+        <aside class="notes">
+**⏱ 75 segundos · Energía: alta**
+
+Tres lecciones tácticas, dichas de palabra:
+1. Un requisito que no se puede probar no es un requisito, es un deseo.
+2. La alternativa descartada en design.md vale más que la elegida: evita que el próximo la "descubra" de nuevo.
+3. El agente que para y pregunta es mejor que el que adivina bien.
+
+LEO la cita. Pausa. Click.
+
+"El trabajo del desarrollador se mueve de escribir código a escribir intención verificable."
+
+TRANSICIÓN: "Y para eso les dejo algo."
+        </aside>
+      </section>
+
+      <!-- Slide 21 — Futuro + acción -->
+      <section>
+        <h2 class="section-title">Imagínate iniciar la semana así…</h2>
+        <ul class="future-negations">
+          <li class="fragment">Sin "eso no era lo que pedí"</li>
+          <li class="fragment">Sin re-explicarle todo al agente</li>
+          <li class="fragment">Sin preguntar "¿y esto por qué es así?"</li>
+        </ul>
+        <p class="fragment future-finale-isolated">
+          Mientras el agente construye,<br/>
+          <span class="accent">tú diseñas lo que sigue.</span>
+        </p>
+        <ol class="big-steps-three fragment">
+          <li><strong>Usa la plantilla</strong> · <code>gh repo create mi-proyecto --template ejgaleano/plantilla-sdd</code></li>
+          <li><strong>Prueba el ciclo</strong> · la feature de ejemplo <code>slugify</code></li>
+          <li><strong>Cambia el ejemplo por tu primera feature real</strong></li>
+        </ol>
+        <p class="fragment bonus-line muted">
+          <span class="accent">Opcional:</span> arnés Linear + GitHub con <code>/create-issue</code>, <code>/start-issue</code> y <code>/close-issue</code>.
+        </p>
+        <aside class="notes">
+**⏱ 90 segundos · Energía: alta y cálida**
+
+DIGO:
+"Imagínate iniciar la semana así..."
+*(click)* "Sin 'eso no era lo que pedí'."
+*(click)* "Sin re-explicarle todo al agente cada mañana: lo lee de progress/ y de specs/."
+*(click)* "Sin preguntar '¿esto por qué es así?': está en design.md."
+*(click)* "Mientras el agente construye, tú diseñas lo que sigue."
+
+*(click — pasos)*
+"Tres pasos. Uno: creen su repo desde la plantilla. Dos: corran el ciclo con la feature de ejemplo. Tres: cámbienla por su primera feature real."
+
+*(click)* "Y si usan Linear, el arnés de issues viene incluido. Si no, SDD funciona solo."
+
+TRANSICIÓN: "Así se ve el recorrido completo."
+        </aside>
+      </section>
+
+      <!-- Slide 22 — Journey -->
+      <section>
+        <h2 class="journey-title">El recorrido <span class="accent">completo</span> de una feature</h2>
+
+        <div class="journey-stack">
+
+          <div class="journey-zone journey-zone--linear">
+            <p class="journey-zone-label">Planeación</p>
+            <div class="journey-stage">
+              <span class="journey-stage-no journey-no-0">0</span>
+              <div class="journey-stage-body">
+                <div class="journey-stage-title">LA FEATURE EXISTE <span class="stage-meta">feature_list.json · issue opcional</span></div>
+                <div class="journey-stage-explain">Una entrada con criterios de aceptación en estado pending. Con Linear, además un issue y su rama.</div>
+                <div class="journey-stage-desc">feature_list.json · /create-issue · /start-issue</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="journey-connector" aria-hidden="true"></div>
+
+          <div class="journey-zone journey-zone--agent">
+            <p class="journey-zone-label">Agente · spec</p>
+            <div class="journey-stage">
+              <span class="journey-stage-no journey-no-1">1</span>
+              <div class="journey-stage-body">
+                <div class="journey-stage-title">SPEC_AUTHOR ESCRIBE <span class="stage-meta">y se detiene</span></div>
+                <div class="journey-stage-explain">Redacta requirements (EARS), design y tasks. Deja la feature en spec_ready. No toca src/ ni tests/.</div>
+                <div class="journey-stage-desc">specs/&lt;feature&gt;/requirements.md · design.md · tasks.md</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="journey-connector" aria-hidden="true"></div>
+
+          <div class="journey-zone journey-zone--github">
+            <p class="journey-zone-label">Humano</p>
+            <div class="journey-stage">
+              <span class="journey-stage-no journey-no-6">2</span>
+              <div class="journey-stage-body">
+                <div class="journey-stage-title">APROBACIÓN <span class="stage-meta">la única pausa del flujo</span></div>
+                <div class="journey-stage-explain">Lees tres archivos cortos. Respondes <span class="red">"aprobado"</span> o pides cambios. Sin eso, el leader no avanza.</div>
+                <div class="journey-stage-desc">spec_ready → in_progress</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="journey-connector" aria-hidden="true"></div>
+
+          <div class="journey-zone journey-zone--harness">
+            <p class="journey-zone-label">Agentes · build + revisión</p>
+            <div class="journey-stage">
+              <span class="journey-stage-no journey-no-3">3</span>
+              <div class="journey-stage-body">
+                <div class="journey-stage-title">IMPLEMENTER <span class="stage-meta">tarea por tarea</span></div>
+                <div class="journey-stage-explain">Código y test de cada tarea, marca [x] en tasks.md y deja el mapa R&lt;n&gt; → test.</div>
+                <div class="journey-stage-desc">src/ · tests/ · progress/impl_&lt;feature&gt;.md</div>
+              </div>
+            </div>
+            <div class="journey-stage">
+              <span class="journey-stage-no journey-no-4">4</span>
+              <div class="journey-stage-body">
+                <div class="journey-stage-title">REVIEWER <span class="stage-meta">contra el plano, no contra el gusto</span></div>
+                <div class="journey-stage-explain">Cada R&lt;n&gt; con su test, todas las tareas en [x], CHECKPOINTS y init.sh en verde. Si no: CHANGES_REQUESTED.</div>
+                <div class="journey-stage-desc">progress/review_&lt;feature&gt;.md · CHECKPOINTS.md · init.sh</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="journey-connector" aria-hidden="true"></div>
+
+          <div class="journey-zone journey-zone--linear">
+            <p class="journey-zone-label">Cierre</p>
+            <div class="journey-stage">
+              <span class="journey-stage-no journey-no-7">5</span>
+              <div class="journey-stage-body">
+                <div class="journey-stage-title">DONE <span class="stage-meta">con evidencia</span></div>
+                <div class="journey-stage-explain">Commit con Refs, pre-commit y CI en verde. Con Linear, /close-issue corre 3 gates y publica la evidencia.</div>
+                <div class="journey-stage-desc">gitleaks · ci.yml · close_issue.sh · progress/history.md</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <p class="journey-loop-caption">
+          <span class="accent">La intención entra primero. La evidencia sale al final.</span>
+          Todo queda en el repositorio.
+        </p>
+
+        <aside class="notes">
+**⏱ 75 segundos · Energía: media-alta · Recorro por zonas**
+
+"Planeación: la feature existe, con criterios."
+"El agente escribe el spec y se detiene."
+"El humano aprueba. La única pausa."
+"El implementer construye tarea por tarea; el reviewer revisa contra el plano."
+"Y se cierra con evidencia."
+*(pausa)*
+"La intención entra primero. La evidencia sale al final. Todo queda en el repositorio."
+
+TRANSICIÓN AL GRACIAS: "Y todo esto es suyo desde hoy."
+        </aside>
+      </section>
+
+      <!-- Slide 23 — Cierre -->
+      <section>
+        <div class="final-slide">
+          <h2 class="final-thanks">Gracias.</h2>
+          <p class="final-message">
+            Escriban el plano. <span class="accent">Dejen que el agente construya.</span>
+          </p>
+          <div id="qr-final" class="qr-final"></div>
+          <p class="final-repo"><code>github.com/ejgaleano/plantilla-sdd</code></p>
+          <p class="muted small">Preguntas, bienvenidas.</p>
+          <p class="muted credits">Diseño de diapositivas basado en
+            <a href="https://github.com/felirangelp/harness-driven-dev">felirangelp/harness-driven-dev</a> (MIT).
+            Arnés SDD inspirado en <a href="https://github.com/betta-tech/harness-sdd">betta-tech/harness-sdd</a>.</p>
+        </div>
+        <aside class="notes">
+**⏱ 60 segundos + preguntas · Energía: alta y cálida**
+
+DIGO:
+"Nada de esto lo inventé yo. EARS existe hace años. Los planos existen hace siglos."
+*(pausa)*
+"Lo que hice fue juntarlo en una plantilla que pueden clonar hoy. Está vacía a propósito: el código lo ponen ustedes."
+*(pausa)*
+"El QR los lleva al repositorio."
+"Gracias."
+*(silencio 3 segundos)*
+"Preguntas, bienvenidas."
+        </aside>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+  <script>
+    Reveal.initialize({
+      hash: true,
+      controls: true,
+      progress: true,
+      center: true,
+      transition: 'fade',
+      transitionSpeed: 'default',
+      plugins: [RevealHighlight, RevealNotes]
+    });
+    const REPO_URL = 'https://github.com/ejgaleano/plantilla-sdd';
+    const SLIDES_URL = 'https://ejgaleano.github.io/plantilla-sdd/slides/';
+    function renderQR(elId, text, size) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const qr = qrcode(0, 'M');
+      qr.addData(text);
+      qr.make();
+      el.innerHTML = qr.createSvgTag({ cellSize: size, margin: 2 });
+    }
+    Reveal.on('ready', () => {
+      try { renderQR('qr-title', REPO_URL, 3); } catch (e) {}
+      try { renderQR('qr-slides', SLIDES_URL, 3); } catch (e) {}
+      try { renderQR('qr-final', REPO_URL, 7); } catch (e) {}
+    });
+  </script>
+</body>
+</html>
